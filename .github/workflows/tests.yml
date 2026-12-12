@@ -1,0 +1,39 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: REST API (JUnit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run backend tests
+        run: mvn -B -f estore-api/pom.xml test
+
+  ui:
+    name: Angular UI (Karma)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: estore-ui/angular-estore-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: estore-ui/angular-estore-ui/package-lock.json
+      - run: npm ci
+      - name: Run frontend tests
+        run: npm run test:ci
+      - name: Production build
+        run: npx ng build
